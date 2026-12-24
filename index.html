@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>This is how I see you</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0204;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #msg{
+    position:fixed;left:0;right:0;top:38%;text-align:center;
+    font:300 clamp(22px,4.2vw,40px)/1.2 "Segoe UI","Helvetica Neue",Arial,sans-serif;
+    letter-spacing:.01em;color:#f6efe6;text-shadow:0 2px 18px rgba(0,0,0,.65);
+    opacity:0;transition:opacity 2.4s ease 1.2s;pointer-events:none;padding:0 16px
+  }
+  #msg.on{opacity:.95}
+  @media (prefers-reduced-motion:reduce){#msg{transition:none}}
+
+  .glass{
+    font:300 17px/1 "Segoe UI","Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;
+    color:#fff4ee;cursor:pointer;border-radius:999px;padding:14px 38px;
+    background:rgba(255,235,225,.1);border:1px solid rgba(255,235,225,.45);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 0 24px rgba(255,200,120,.15);transition:background .3s,box-shadow .3s,opacity 1s
+  }
+  .glass:hover,.glass:focus-visible{background:rgba(255,235,225,.2);box-shadow:0 0 30px rgba(255,200,120,.35);outline:none}
+  #begin{position:fixed;left:50%;top:66%;transform:translateX(-50%);opacity:0;transition:opacity 2s ease 2.6s,background .3s,box-shadow .3s}
+  #begin.on{opacity:1}
+  body.open #begin,body.open #msg{opacity:0!important;pointer-events:none;transition:opacity 1s}
+
+  #letter{
+    position:fixed;left:50%;top:50%;width:min(88vw,440px);max-height:78vh;overflow:auto;
+    transform:translate(-50%,-46%);opacity:0;pointer-events:none;box-sizing:border-box;
+    padding:34px 30px 28px;border-radius:6px;text-align:center;
+    background:linear-gradient(160deg,rgba(255,240,232,.16),rgba(255,225,215,.05));
+    border:1px solid rgba(255,235,225,.3);
+    -webkit-backdrop-filter:blur(5px) saturate(1.15);backdrop-filter:blur(5px) saturate(1.15);
+    box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 0 40px rgba(255,220,200,.05);
+    color:#fff6f0;text-shadow:0 1px 10px rgba(30,0,8,.8);
+    font:italic 400 clamp(16px,4.4vw,19px)/1.75 Georgia,"Palatino Linotype",serif;
+    transition:opacity 1.4s ease .5s,transform 1.6s ease .5s
+  }
+  body.open #letter{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+  #letter h2{margin:0 0 18px;font:italic 400 24px/1.2 Georgia,serif;color:#ffe3a6}
+  #letter p{margin:0 0 20px}
+  #letter .l{display:block;opacity:0;transition:opacity 1.6s ease}
+  body.open #letter .l{opacity:1;transition-delay:calc(1.6s + var(--d)*.45s)}
+  #letter .sig{margin-top:4px;color:#ffe3a6}
+  .btns{display:flex;gap:14px;justify-content:center;margin-top:14px}
+  #back,#next{padding:10px 26px;font-size:14px}
+  a.glass{text-decoration:none;display:inline-block}
+  @media (prefers-reduced-motion:reduce){#letter,#letter .l{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">This is how I see you</div>
+<button id="begin" class="glass" type="button">Begin</button>
+
+<article id="letter" aria-live="polite">
+  <h2>For you po Bae</h2>
+  <p>
+    <span class="l">Among a thousand tulips, all in bloom,</span>
+    <span class="l">my eyes still find the one that holds the light,</span>
+    <span class="l">as though the field had only been a room</span>
+    <span class="l">you walked into, and turned the dark to bright.</span>
+  </p>
+  <p>
+    <span class="l">The world is loud, a crowd of passing red,</span>
+    <span class="l">each face is lovely, then is out of view;</span>
+    <span class="l">but you, the quiet gold that lifts its head,</span>
+    <span class="l">and every other flower leans toward you.</span>
+  </p>
+  <p>
+    <span class="l">I need no map, no name, no whispered sign;</span>
+    <span class="l">my heart has learned the way to where you stand.</span>
+    <span class="l">Let seasons turn and years rewrite each line,</span>
+    <span class="l">I'd still choose you, and reach to take your hand.</span>
+  </p>
+  <p class="sig"><span class="l">This is how I see you.</span></p>
+  <div class="btns"><button id="back" class="glass" type="button">Back</button><a id="next" class="glass" href="index2.html">Next</a></div>
+</article>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,D,u,items,gold,parts;
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+const far=[62,8,16],near=[198,46,62];
+const mix=(t,i)=>Math.round(far[i]+(near[i]-far[i])*t);
+
+function build(){
+  D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);
+  u=Math.min(W,H*.55);
+  const r=rng(11);items=[];
+  gold={x:W/2,y:H*.47,s:u*.078};
+  const rows=24;
+  for(let i=0;i<rows;i++){
+    const t=i/(rows-1)*1.08;
+    const s=u*(.04+.08*t), y=H*(.05+.98*Math.pow(t,1.2));
+    const step=s*1.75;
+    for(let x=-s+(i%2)*step/2;x<W+s;x+=step){
+      const px=x+(r()-.5)*step*.6, py=y+(r()-.5)*s*.5;
+      if(Math.abs(px-gold.x)<gold.s*1.3&&Math.abs(py-gold.y)<gold.s*.9)continue;
+      items.push({x:px,y:py,s:s*(.9+r()*.25),t,ph:r()*6.28,sh:.88+r()*.24});
+    }
+  }
+  items.push({gold:true,y:gold.y});
+  items.sort((a,b)=>a.y-b.y);
+  parts=Array.from({length:46},()=>({x:r()*W,y:r()*H,v:.1+r()*.25,z:1+r()*2.2,ph:r()*6.28}));
+}
+
+function tulip(x,y,s,fill,hi){
+  g.beginPath();
+  g.moveTo(x,y+s*.85);
+  g.bezierCurveTo(x-s*.55,y+s*.8,x-s*.62,y+s*.05,x-s*.46,y-s*.62);
+  g.quadraticCurveTo(x-s*.34,y-s*.5,x-s*.2,y-s*.2);
+  g.quadraticCurveTo(x-s*.1,y-s*.5,x,y-s*.78);
+  g.quadraticCurveTo(x+s*.1,y-s*.5,x+s*.2,y-s*.2);
+  g.quadraticCurveTo(x+s*.34,y-s*.5,x+s*.46,y-s*.62);
+  g.bezierCurveTo(x+s*.62,y+s*.05,x+s*.55,y+s*.8,x,y+s*.85);
+  g.closePath();
+  g.fillStyle=fill;g.fill();
+  // front petal highlight
+  g.beginPath();
+  g.ellipse(x-s*.08,y+s*.15,s*.3,s*.52,-.12,0,6.28);
+  g.fillStyle=hi;g.fill();
+}
+
+function frame(ms){
+  const T=still?0:ms/1000;
+  g.fillStyle='#14040a';g.fillRect(0,0,W,H);
+  for(const it of items){
+    if(it.gold){drawGold(T);continue;}
+    const sw=Math.sin(T*.9+it.ph+it.y*.004)*it.s*.05;
+    const R=mix(it.t,0)*it.sh,G=mix(it.t,1)*it.sh,B=mix(it.t,2)*it.sh;
+    // stem
+    g.strokeStyle=`rgba(${R*.25|0},${G*.2|0},${B*.2|0},.9)`;
+    g.lineWidth=Math.max(1,it.s*.07);
+    g.beginPath();g.moveTo(it.x+sw,it.y+it.s*.8);g.lineTo(it.x,it.y+it.s*4);g.stroke();
+    tulip(it.x+sw,it.y,it.s,`rgb(${R|0},${G|0},${B|0})`,`rgba(255,120,130,${.05+.1*it.t})`);
+  }
+  // depth shading: dark haze at top, deep shade at bottom
+  let gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,'rgba(10,2,4,.55)');gr.addColorStop(.4,'rgba(10,2,4,0)');
+  gr.addColorStop(.75,'rgba(20,2,8,.1)');gr.addColorStop(1,'rgba(20,2,8,.6)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createRadialGradient(W/2,H/2,u*.3,W/2,H/2,Math.max(W,H)*.8);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // drifting glints
+  for(const p of parts){
+    p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
+    const a=.18+.14*Math.sin(T*1.4+p.ph);
+    g.fillStyle=`rgba(255,214,140,${a})`;
+    g.beginPath();g.arc(p.x+Math.sin(T*.5+p.ph)*8,p.y,p.z,0,6.28);g.fill();
+  }
+  if(!still)requestAnimationFrame(frame);
+}
+
+function drawGold(T){
+  const {x,y,s}=gold, pulse=1+.06*Math.sin(T*1.6);
+  const halo=g.createRadialGradient(x,y,0,x,y,s*5*pulse);
+  halo.addColorStop(0,'rgba(255,214,120,.55)');
+  halo.addColorStop(.35,'rgba(255,150,70,.18)');
+  halo.addColorStop(1,'rgba(255,120,60,0)');
+  g.fillStyle=halo;g.fillRect(x-s*6,y-s*6,s*12,s*12);
+  g.strokeStyle='rgba(120,90,40,.8)';g.lineWidth=Math.max(1.5,s*.07);
+  g.beginPath();g.moveTo(x,y+s*.8);g.lineTo(x,y+s*4);g.stroke();
+  g.save();g.shadowColor='rgba(255,200,90,.9)';g.shadowBlur=s*.9;
+  const f=g.createLinearGradient(x,y-s*.8,x,y+s*.85);
+  f.addColorStop(0,'#fff6c8');f.addColorStop(1,'#f3be4e');
+  tulip(x,y,s*pulse,f,'rgba(255,255,240,.45)');
+  g.restore();
+}
+
+addEventListener('resize',()=>{build();if(still)frame(0)});
+build();
+requestAnimationFrame(frame);
+setTimeout(()=>{
+  document.getElementById('msg').classList.add('on');
+  document.getElementById('begin').classList.add('on');
+},60);
+document.querySelectorAll('#letter .l').forEach((el,i)=>el.style.setProperty('--d',i));
+const letter=document.getElementById('letter');
+document.getElementById('begin').onclick=()=>{document.body.classList.add('open');letter.scrollTop=0};
+document.getElementById('back').onclick=()=>document.body.classList.remove('open');
+</script>
+</body>
+</html>

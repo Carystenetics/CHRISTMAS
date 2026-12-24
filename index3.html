@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find the Reindeer</title>
+<style>
+  :root{--red:#c8102e;--deep:#8e0b20;--gold:#f6c85f;--cream:#fff4e0}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,#14693f 0%,#0a3a26 45%,#06261a 100%) fixed;color:var(--cream);
+    font:400 16px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+  #lights{position:fixed;top:0;left:0;right:0;height:46px;z-index:20;pointer-events:none}
+  #lights i{position:absolute;width:11px;height:16px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:tw 2.2s ease-in-out infinite;animation-delay:var(--d)}
+  #lights i::before{content:"";position:absolute;left:3px;top:-6px;width:5px;height:6px;background:#1a1a1a;border-radius:1px}
+  @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+  main{max-width:520px;margin:0 auto;padding:72px 20px 60px;text-align:center;position:relative;z-index:5}
+  h1{margin:0;font:italic 700 clamp(34px,10vw,54px)/1.08 Georgia,"Palatino Linotype",serif;text-shadow:0 3px 0 var(--red),0 0 26px rgba(200,16,46,.5)}
+  #hint{margin:12px 0 0;opacity:.9;min-height:48px}
+  .gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;justify-items:center;margin-top:26px}
+  .gift{width:92px;height:96px;position:relative;border:0;background:none;cursor:pointer;padding:0;--c:var(--red);--c2:var(--deep);-webkit-tap-highlight-color:transparent}
+  .gift:nth-child(even){--c:#e9e2cf;--c2:#cfc6ad}
+  .gift:nth-child(3n){--c:#1b7a4c;--c2:#0f5a3a}
+  .box,.lid{position:absolute;left:8px;right:8px;background:var(--c);border-radius:5px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .box{bottom:4px;height:58px}
+  .lid{top:10px;height:26px;background:var(--c2);left:3px;right:3px;transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom}
+  .box::before,.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:linear-gradient(90deg,#d9a73a,var(--gold),#d9a73a)}
+  .lid::after{content:"";position:absolute;left:50%;top:-12px;width:26px;height:16px;margin-left:-13px;border:5px solid var(--gold);border-radius:50% 50% 8px 8px}
+  .gift.open .lid{transform:translateY(-16px) rotate(-24deg)}
+  .gift:active{transform:scale(.94)}
+  .gift:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .gift.shake{animation:shake .4s}
+  @keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+
+  /* reindeer */
+  #deer{position:fixed;left:0;top:0;width:clamp(130px,30vw,210px);z-index:25;display:none;pointer-events:auto;cursor:pointer;
+    transition:transform var(--t,1s) cubic-bezier(.45,.05,.35,1);-webkit-tap-highlight-color:transparent}
+  #deer.show{display:block}
+  #flip{transition:transform .25s}
+  #deer img,#deer .fb{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));transform-origin:50% 100%}
+  #deer .fb{font-size:110px;text-align:center;line-height:1}
+  #deer.pop img,#deer.pop .fb{animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+  #deer.run img,#deer.run .fb{animation:hop .32s ease-in-out infinite}
+  #deer.jig img,#deer.jig .fb{animation:jig .6s}
+  @keyframes pop{0%{transform:scale(.1) translateY(60px)}100%{transform:none}}
+  @keyframes hop{50%{transform:translateY(-16px) rotate(-4deg)}}
+  @keyframes jig{20%{transform:rotate(-8deg) scale(1.08)}50%{transform:rotate(8deg) scale(1.08)}80%{transform:rotate(-4deg)}}
+
+  .pill{display:inline-block;margin:0 5px;padding:15px 34px;border:2px solid var(--cream);border-radius:999px;cursor:pointer;background:var(--red);color:var(--cream);
+    font:600 17px "Segoe UI",Arial,sans-serif;letter-spacing:.04em;text-decoration:none;box-shadow:0 8px 24px rgba(200,16,46,.5)}
+  .pill.alt{background:transparent;box-shadow:none;padding:10px 24px;font-size:14px}
+  #env{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:35;display:none;animation:glow 2.2s ease-in-out infinite}
+  #env.on{display:block}
+  @keyframes glow{50%{box-shadow:0 8px 36px rgba(246,200,95,.75)}}
+  .nav{margin-top:36px}
+  #toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-20px);width:min(88vw,360px);padding:14px 18px;border-radius:14px;z-index:60;
+    background:var(--cream);color:var(--deep);border:3px solid var(--red);font:italic 600 17px/1.4 Georgia,serif;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #veil{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(4,22,14,.62);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .8s}
+  #veil.on{opacity:1;pointer-events:auto}
+  #paper{width:min(94vw,460px);max-height:86vh;overflow:auto;padding:30px 26px 24px;border-radius:6px;text-align:left;
+    background:linear-gradient(170deg,#fffaf0,#f7e9cd);color:#2a2a22;border:3px double var(--red);box-shadow:0 0 0 6px rgba(15,90,58,.9),0 24px 60px rgba(0,0,0,.55);
+    font:italic 400 clamp(16px,4.3vw,18px)/1.75 Georgia,"Palatino Linotype",serif;transform:translateY(20px) scale(.96);transition:transform .9s}
+  #veil.on #paper{transform:none}
+  #paper h3{margin:0 0 12px;color:var(--red);font:italic 700 26px Georgia,serif}
+  #paper p{margin:0 0 14px}
+  #paper .l{opacity:0;transition:opacity 1.2s}
+  #veil.on .l{opacity:1;transition-delay:calc(.9s + var(--d)*.9s)}
+  #paper .sig{color:var(--deep);font-weight:700;text-align:right;margin-bottom:6px}
+  #paper .row{text-align:center}
+  @media (prefers-reduced-motion:reduce){#lights i,#env,#deer.run img,#deer.run .fb{animation:none}#paper .l{transition:none!important;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="lights"></div>
+
+<main>
+  <h1>Someone is hiding</h1>
+  <p id="hint">A very special reindeer is hiding inside one of these boxes. Can you find it?</p>
+  <div class="gifts" id="gifts"></div>
+  <div class="nav"><a class="pill alt" href="index2.html">Back</a><button class="pill alt" id="again" type="button">Hide again</button><a class="pill alt" href="index4.html">Next</a></div>
+</main>
+
+<div id="deer"><div id="flip"><img id="pic" src="picture1.png" alt="The Christmas reindeer"></div></div>
+<button class="pill" id="env" type="button">&#128140; A hidden letter appeared. Open it</button>
+<div id="toast" role="status"></div>
+
+<div id="veil" aria-hidden="true">
+  <article id="paper">
+    <h3>To my forever,</h3>
+    <p><span class="l">I found you hiding, just like I keep finding more of you with every passing year. Thank you for the years we have already shared, and thank you in advance for all the years still waiting for us.</span></p>
+    <p><span class="l">Thank you for choosing me on the easy days and on the hard ones. In the years to come, I want to keep choosing you right back, through every season, every Christmas, and every ordinary morning that quietly turns into a memory.</span></p>
+    <p><span class="l">I am thankful for the laughter we haven't had yet, for the places we haven't seen, for the version of us that grows older and still holds hands. Whatever the coming years bring, I am grateful to face them with you.</span></p>
+    <p class="sig"><span class="l">Here's to many more years together.<br>Cary, always</span></p>
+    <div class="row"><button class="pill alt" id="close" type="button">Close</button></div>
+  </article>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* string lights */
+(()=>{const L=$('#lights'),cols=['#e5233f','#27b865','#f6c85f'],n=Math.ceil(innerWidth/38);
+for(let i=0;i<n;i++){const b=document.createElement('i');b.style.left=(i*38+10)+'px';b.style.top=(8+Math.sin(i*.9)*5)+'px';
+b.style.setProperty('--c',cols[i%3]);b.style.setProperty('--d',(i%5)*.4+'s');L.appendChild(b)}})();
+
+/* toast */
+let tt;function say(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+
+/* image fallback if picture1.png is not added yet */
+$('#pic').onerror=()=>{const f=document.createElement('div');f.className='fb';f.textContent='\uD83E\uDD8C';$('#pic').replaceWith(f)};
+
+/* game */
+const misses=['Only ribbons and a candy cane in here. Try another!','Just a lonely snowflake. Keep looking!','A tiny jingle bell, but no reindeer.','Empty! The reindeer must be somewhere else.','Cold cocoa and a note: "Not me!"','So close. Not this one though.'];
+let hideIn=0,found=false,tries=0,lastTap=0,deerX=0,deerY=0;
+const gifts=[];
+function setup(){
+  found=false;tries=0;hideIn=Math.floor(Math.random()*6);
+  $('#gifts').innerHTML='';gifts.length=0;
+  $('#deer').classList.remove('show','run','pop');$('#env').classList.remove('on');
+  $('#hint').textContent='A very special reindeer is hiding inside one of these boxes. Can you find it?';
+  for(let i=0;i<6;i++){
+    const b=document.createElement('button');b.className='gift';b.setAttribute('aria-label','Open gift '+(i+1));
+    b.innerHTML='<span class="lid"></span><span class="box"></span>';
+    b.onclick=e=>pick(i,b,e);$('#gifts').appendChild(b);gifts.push(b);
+  }
+}
+function pick(i,b,e){
+  if(found||b.classList.contains('open')){if(found)say('The reindeer is already out. Tap anywhere to make it run!');return}
+  b.classList.add('open');tries++;
+  if(i!==hideIn){b.classList.add('shake');burst(e.clientX,e.clientY,18);say(misses[i%misses.length]);return}
+  found=true;
+  const r=b.getBoundingClientRect();
+  gifts.forEach(g=>g.classList.add('open'));
+  burst(r.left+r.width/2,r.top,110);
+  const d=$('#deer');d.style.setProperty('--t','0s');d.classList.add('show','pop');
+  place(r.left+r.width/2,r.top+r.height/2);
+  $('#hint').textContent='You found me in '+tries+(tries==1?' try':' tries')+'! Tap anywhere and I will run to you.';
+  say('Found you! Merry Christmas!');
+  setTimeout(()=>{d.classList.remove('pop');moveTo(innerWidth/2,innerHeight*.62)},1100);
+  setTimeout(()=>{$('#env').classList.add('on');say('A hidden letter just appeared!')},2600);
+}
+
+/* reindeer movement */
+function size(){const d=$('#deer');return[d.offsetWidth,d.offsetHeight||d.offsetWidth*.95]}
+function place(cx,cy){const[w,h]=size();deerX=cx;deerY=cy;$('#deer').style.transform=`translate(${cx-w/2}px,${cy-h/2}px)`}
+function moveTo(cx,cy){
+  const d=$('#deer'),[w,h]=size();
+  cx=Math.max(w/2,Math.min(innerWidth-w/2,cx));cy=Math.max(h/2+40,Math.min(innerHeight-h/2,cy));
+  const dist=Math.hypot(cx-deerX,cy-deerY),t=Math.max(.5,Math.min(2.2,dist/420));
+  if(Math.abs(cx-deerX)>8)$('#flip').style.transform=cx<deerX?'scaleX(-1)':'none';
+  d.style.setProperty('--t',t+'s');void d.offsetWidth;d.classList.add('run');place(cx,cy);
+  clearTimeout(moveTo.k);moveTo.k=setTimeout(()=>d.classList.remove('run'),t*1000);
+}
+document.addEventListener('click',e=>{
+  if(!found||e.target.closest('button,a,#veil,#deer'))return;
+  lastTap=Date.now();burst(e.clientX,e.clientY,12);moveTo(e.clientX,e.clientY);
+});
+$('#deer').addEventListener('click',e=>{
+  const d=$('#deer');d.classList.remove('jig');void d.offsetWidth;d.classList.add('jig');
+  burst(e.clientX,e.clientY,50);say(['Jingle jingle!','Hehe, you caught me!','Merry Christmas, love!','Santa says you are on the nice list.'][Math.floor(Math.random()*4)]);
+  lastTap=Date.now();
+});
+setInterval(()=>{if(found&&!$('#veil').classList.contains('on')&&Date.now()-lastTap>5000)moveTo(60+Math.random()*(innerWidth-120),120+Math.random()*(innerHeight-220))},4500);
+
+/* letter */
+$('#env').onclick=()=>{$('#veil').classList.add('on');$('#veil').setAttribute('aria-hidden','false');burst(innerWidth/2,innerHeight/2,130);$('#paper').scrollTop=0};
+$('#close').onclick=()=>{$('#veil').classList.remove('on');$('#veil').setAttribute('aria-hidden','true')};
+document.querySelectorAll('#paper .l').forEach((e,i)=>e.style.setProperty('--d',i));
+$('#again').onclick=setup;
+
+/* snow + confetti */
+const cv=$('#fx'),g=cv.getContext('2d');let W,H,D,snow=[],conf=[];
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0)}
+fit();addEventListener('resize',fit);
+for(let i=0;i<80;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,p:Math.random()*6.3});
+const cc=['#e5233f','#27b865','#f6c85f','#fff4e0','#c8102e'];
+function burst(x,y,n){if(still)n=Math.min(n,15);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=3+Math.random()*7;
+ conf.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,w:5+Math.random()*5,h:3+Math.random()*4,c:cc[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:100+Math.random()*50})}}
+(function loop(){g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.85)';
+ for(const s of snow){s.y+=s.v;s.x+=Math.sin(s.p+=.02)*.5;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill()}
+ for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.vy+=.22;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+  if(--p.life<=0){conf.splice(i,1);continue}
+  g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
+ requestAnimationFrame(loop)})();
+setup();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<style>
+  :root{--red:#c8102e;--deep:#8e0b20;--green:#0f5a3a;--pine:#06261a;--gold:#f6c85f;--cream:#fff4e0}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,#14693f 0%,#0a3a26 45%,var(--pine) 100%) fixed;color:var(--cream);
+    font:400 16px/1.5 "Segoe UI","Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+  #lights{position:fixed;top:0;left:0;right:0;height:46px;z-index:20;pointer-events:none;
+    background:radial-gradient(60% 14px at 50% 0,rgba(0,0,0,.35),transparent)}
+  #lights i{position:absolute;top:8px;width:11px;height:16px;border-radius:50% 50% 55% 55%;background:var(--c);
+    box-shadow:0 0 12px 3px var(--c);animation:tw 2.2s ease-in-out infinite;animation-delay:var(--d)}
+  #lights i::before{content:"";position:absolute;left:3px;top:-6px;width:5px;height:6px;background:#1a1a1a;border-radius:1px}
+  @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+  main{max-width:520px;margin:0 auto;padding:70px 20px 60px;text-align:center;position:relative;z-index:5}
+  h1{margin:0;font:italic 700 clamp(40px,12vw,64px)/1.05 Georgia,"Palatino Linotype",serif;color:var(--cream);
+    text-shadow:0 3px 0 var(--red),0 0 28px rgba(200,16,46,.55)}
+  .sub{margin:10px 0 0;opacity:.85;letter-spacing:.04em}
+  #count{display:inline-block;margin:18px 0 6px;padding:8px 20px;border-radius:999px;background:var(--red);
+    border:2px dashed rgba(255,244,224,.7);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .hint{font-size:14px;opacity:.7;margin:4px 0 0}
+  svg{width:min(78vw,320px);height:auto;margin-top:8px;overflow:visible}
+  .orn{cursor:pointer;transition:transform .25s;transform-box:fill-box;transform-origin:center}
+  .orn:hover{transform:scale(1.25)}
+  .twk{animation:tw 1.8s ease-in-out infinite}
+  #star{cursor:pointer;filter:drop-shadow(0 0 10px var(--gold));animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes pulse{50%{transform:scale(1.15)}}
+  h2{font:italic 600 26px Georgia,serif;margin:34px 0 4px}
+  .gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;justify-items:center;margin-top:16px}
+  .gift{width:92px;height:96px;position:relative;border:0;background:none;cursor:pointer;padding:0;--c:var(--red);--c2:var(--deep);-webkit-tap-highlight-color:transparent}
+  .gift:nth-child(even){--c:#e9e2cf;--c2:#cfc6ad}
+  .gift:nth-child(3n){--c:#1b7a4c;--c2:#0f5a3a}
+  .box,.lid{position:absolute;left:8px;right:8px;background:var(--c);border-radius:5px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .box{bottom:4px;height:58px}
+  .lid{top:10px;height:26px;background:var(--c2);left:3px;right:3px;transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:left bottom}
+  .box::before,.lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:linear-gradient(90deg,#d9a73a,var(--gold),#d9a73a)}
+  .lid::after{content:"";position:absolute;left:50%;top:-12px;width:26px;height:16px;margin-left:-13px;border:5px solid var(--gold);border-radius:50% 50% 8px 8px}
+  .gift.open .lid{transform:translateY(-16px) rotate(-24deg)}
+  .gift.open .box::after{content:"\2605";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:26px}
+  .gift:active{transform:scale(.94)}
+  .gift:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .pill{display:inline-block;margin-top:34px;padding:15px 34px;border:2px solid var(--cream);border-radius:999px;cursor:pointer;
+    background:var(--red);color:var(--cream);font:600 17px "Segoe UI",Arial,sans-serif;letter-spacing:.04em;text-decoration:none;
+    box-shadow:0 8px 24px rgba(200,16,46,.5);animation:glow 2.4s ease-in-out infinite}
+  .pill.alt{background:transparent;box-shadow:none;animation:none;padding:10px 24px;font-size:14px;margin:0 6px}
+  @keyframes glow{50%{box-shadow:0 8px 34px rgba(246,200,95,.6)}}
+  #santa{position:fixed;top:12%;left:-120px;font-size:44px;z-index:30;cursor:pointer;white-space:nowrap;animation:fly 16s linear infinite;animation-delay:3s}
+  @keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(60vw,-14px)}100%{transform:translate(calc(100vw + 260px),10px)}}
+  #toast{position:fixed;left:50%;bottom:6%;transform:translate(-50%,30px);width:min(88vw,380px);padding:16px 20px;border-radius:14px;z-index:60;
+    background:var(--cream);color:var(--deep);border:3px solid var(--red);font:italic 600 18px/1.4 Georgia,serif;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #veil{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(4,22,14,.62);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .8s}
+  #veil.on{opacity:1;pointer-events:auto}
+  #paper{width:min(94vw,460px);max-height:86vh;overflow:auto;padding:30px 26px 24px;border-radius:6px;text-align:left;
+    background:linear-gradient(170deg,#fffaf0,#f7e9cd);color:#2a2a22;border:3px double var(--red);
+    box-shadow:0 0 0 6px rgba(15,90,58,.9),0 24px 60px rgba(0,0,0,.55);
+    font:italic 400 clamp(16px,4.3vw,18px)/1.75 Georgia,"Palatino Linotype",serif;transform:translateY(20px) scale(.96);transition:transform .9s}
+  #veil.on #paper{transform:none}
+  #paper h3{margin:0 0 12px;color:var(--red);font:italic 700 26px Georgia,serif}
+  #paper p{margin:0 0 14px}
+  #paper .l{opacity:0;transition:opacity 1.2s}
+  #veil.on .l{opacity:1;transition-delay:calc(.9s + var(--d)*.9s)}
+  #paper .sig{color:var(--deep);font-weight:700;text-align:right;margin-bottom:6px}
+  #paper .row{text-align:center}
+  @media (prefers-reduced-motion:reduce){#santa,#lights i,.twk,#star,.pill{animation:none}#paper .l{transition:none!important;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="lights"></div>
+<div id="santa" title="Ho ho ho!">&#127877;&#129294;&#129420;&#129420;</div>
+
+<main>
+  <h1>Merry Christmas</h1>
+  <p class="sub">Tap everything. There are surprises.</p>
+  <div id="count">...</div>
+  <p class="hint">Tap the star and the ornaments</p>
+
+  <svg viewBox="0 0 300 370" role="img" aria-label="Christmas tree">
+    <polygon points="150,40 45,155 255,155" fill="#14803f"/>
+    <polygon points="150,95 28,235 272,235" fill="#0f6a35"/>
+    <polygon points="150,160 12,322 288,322" fill="#0b5530"/>
+    <rect x="130" y="322" width="40" height="34" rx="3" fill="#6b3b1f"/>
+    <path d="M70 140 Q150 175 230 140 M45 215 Q150 258 255 215 M28 300 Q150 350 272 300" stroke="#f6c85f" stroke-width="3" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <polygon id="star" points="150,6 158,26 180,28 163,42 168,64 150,52 132,64 137,42 120,28 142,26" fill="#f6c85f"/>
+    <g id="orns"></g>
+  </svg>
+
+  <h2>Open your gifts</h2>
+  <p class="hint">Six little surprises, just for you</p>
+  <div class="gifts" id="gifts"></div>
+
+  <button class="pill" id="openLetter" type="button">Open your letter</button>
+  <p><a class="pill alt" href="index.html">Back</a></p>
+  <p><a class="pill" id="next3" href="index3.html">Next</a></p>
+</main>
+
+<div id="toast" role="status"></div>
+
+<div id="veil" aria-hidden="true">
+  <article id="paper">
+    <h3>To my one of a kind,</h3>
+    <p><span class="l">Thank you for being you. For every long day you work so hard, and still find the strength to take care of me. For the small things nobody sees: the warm meals, the patience, the quiet way you make everything feel like home.</span></p>
+    <p><span class="l">You give so much and ask for so little, so I want you to hear it plainly: I notice. I am grateful. I am the lucky one.</span></p>
+    <p><span class="l">This Christmas I don't need anything under the tree except you beside it. Thank you for every moment this year, and for all the ones still coming.</span></p>
+    <p class="sig"><span class="l">Merry Christmas, my love.<br>Cary, always</span></p>
+    <div class="row"><button class="pill alt" id="close" type="button">Close</button></div>
+  </article>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* string lights */
+(()=>{const L=$('#lights'),cols=['#e5233f','#27b865','#f6c85f'],n=Math.ceil(innerWidth/38);
+for(let i=0;i<n;i++){const b=document.createElement('i');b.style.left=(i*38+10)+'px';b.style.top=(8+Math.sin(i*.9)*5)+'px';
+b.style.setProperty('--c',cols[i%3]);b.style.setProperty('--d',(i%5)*.4+'s');L.appendChild(b)}})();
+
+/* countdown */
+function tick(){const n=new Date();let t=new Date(n.getFullYear(),11,25);
+ if(n.getMonth()==11&&n.getDate()==25){$('#count').textContent='It\'s Christmas Day!';return}
+ if(n>t)t=new Date(n.getFullYear()+1,11,25);
+ const d=Math.ceil((t-n)/864e5);$('#count').textContent=d+(d==1?' day':' days')+' until Christmas'}
+tick();
+
+/* toast */
+let tt;function say(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3400)}
+
+/* tree ornaments */
+const praise=['You make ordinary days feel magical.','You are one of a kind.','Your kindness is my favourite gift.','Nobody works as hard as you do.','You take care of everyone so well.','Home is wherever you are.','I am so proud of you.','You are loved, more than you know.'];
+let pi=0;const NS='http://www.w3.org/2000/svg';
+[[150,118,'#c8102e'],[105,178,'#f6c85f'],[198,196,'#c8102e'],[72,268,'#f6c85f'],[150,248,'#e5233f'],[232,278,'#f6c85f'],[115,300,'#c8102e'],[190,300,'#f6c85f'],[60,215,'#e5233f'],[240,222,'#c8102e']].forEach(([x,y,f],i)=>{
+ const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',9);c.setAttribute('fill',f);
+ c.setAttribute('stroke','rgba(255,255,255,.55)');c.setAttribute('stroke-width','1.5');c.classList.add('orn');if(i%2)c.classList.add('twk');
+ c.style.animationDelay=i*.2+'s';
+ c.addEventListener('click',e=>{burst(e.clientX,e.clientY,40);say(praise[pi++%praise.length])});$('#orns').appendChild(c)});
+$('#star').addEventListener('click',e=>{burst(e.clientX,e.clientY,90);snowstorm=140;say('Merry Christmas!')});
+
+/* gifts */
+const gifts=['One long, warm hug. Redeem it any time.','A night with zero chores. I\'ll handle everything.','Breakfast in bed, made by me.','Movie night with all your favourite snacks.','A walk together, no phones, just us.','One wish, granted. Name it.'];
+gifts.forEach(m=>{const b=document.createElement('button');b.className='gift';b.setAttribute('aria-label','Open gift');
+ b.innerHTML='<span class="lid"></span><span class="box"></span>';
+ b.onclick=e=>{b.classList.add('open');burst(e.clientX,e.clientY,70);say('\uD83C\uDF81 '+m)};$('#gifts').appendChild(b)});
+
+/* santa */
+$('#santa').onclick=e=>{burst(e.clientX,e.clientY,80);say('Ho ho ho! Merry Christmas!')};
+
+/* letter */
+$('#openLetter').onclick=()=>{$('#veil').classList.add('on');$('#veil').setAttribute('aria-hidden','false');burst(innerWidth/2,innerHeight/2,120);$('#paper').scrollTop=0};
+$('#close').onclick=()=>{$('#veil').classList.remove('on');$('#veil').setAttribute('aria-hidden','true')};
+document.querySelectorAll('#paper .l').forEach((e,i)=>e.style.setProperty('--d',i));
+
+/* snow + confetti */
+const cv=$('#fx'),g=cv.getContext('2d');let W,H,D,snow=[],conf=[],snowstorm=0;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0)}
+size();addEventListener('resize',size);
+for(let i=0;i<90;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,p:Math.random()*6.3});
+const cc=['#e5233f','#27b865','#f6c85f','#fff4e0','#c8102e'];
+function burst(x,y,n){if(still)n=Math.min(n,20);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=3+Math.random()*7;
+ conf.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,w:5+Math.random()*5,h:3+Math.random()*4,c:cc[i%cc.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:100+Math.random()*50})}}
+function loop(){g.clearRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.85)';
+ for(const s of snow){s.y+=s.v*(snowstorm>0?3:1);s.x+=Math.sin(s.p+=.02)*.5;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}
+  g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill()}
+ if(snowstorm>0)snowstorm--;
+ for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.vy+=.22;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+  if(--p.life<=0){conf.splice(i,1);continue}
+  g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.min(1,p.life/40);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
+ requestAnimationFrame(loop)}
+loop();
+setTimeout(()=>say('Surprise! Tap the tree, the gifts, even Santa.'),1200);
+</script>
+</body>
+</html>
